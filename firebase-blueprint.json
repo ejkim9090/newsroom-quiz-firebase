@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Public Student Profile",
+      "description": "Publicly readable classroom profile with nickname, team, and points (zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "team": { "type": "integer", "description": "Team number 1 to 5" },
+        "points": { "type": "integer" },
+        "hideRank": { "type": "boolean" },
+        "solvedCount": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "practiceCount": { "type": "integer" },
+        "questionCount": { "type": "integer" },
+        "answerCount": { "type": "integer" },
+        "lastAttendanceDate": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "team", "points", "hideRank", "solvedCount", "correctCount", "practiceCount", "questionCount", "answerCount", "lastAttendanceDate", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "Private User Account Info",
+      "description": "PII-isolated private user record readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "DailyActivity": {
+      "title": "Daily Activity Counter",
+      "description": "Tracks daily attendance and emoji reaction reward count (max 10/day).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "attended": { "type": "boolean" },
+        "reactionsGivenCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "dateKey", "attended", "reactionsGivenCount", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Public Quiz Question",
+      "description": "Cumulative review quiz question visible to students (never stores answer or explanation).",
+      "type": "object",
+      "properties": {
+        "number": { "type": "integer" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "question": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "options": { "type": "array", "description": "2 to 5 answer choices" },
+        "hint": { "type": "string", "maxLength": 500 },
+        "sealedAnswer": { "type": "string", "maxLength": 4000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["number", "topic", "question", "options", "hint", "createdBy", "createdAt", "updatedAt"]
+    },
+    "QuizAnswer": {
+      "title": "Secret Quiz Answer & Explanation",
+      "description": "Admin-only answer key and explanation blocked from student reads.",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "number": { "type": "integer" },
+        "answerIndex": { "type": "integer" },
+        "answerText": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "number", "answerIndex", "answerText", "explanation", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "Student Quiz Attempt",
+      "description": "Tracks a student's solved state, wrong-answer review flag, and server-verified feedback.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizNumber": { "type": "integer" },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "selectedIndex": { "type": "integer" },
+        "isCorrect": { "type": "boolean" },
+        "firstTryCorrect": { "type": "boolean" },
+        "needsReview": { "type": "boolean" },
+        "attemptsCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "revealedCorrectIndex": { "type": "integer" },
+        "revealedExplanation": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "quizId", "quizNumber", "topic", "selectedIndex", "isCorrect", "firstTryCorrect", "needsReview", "attemptsCount", "wrongCount", "revealedCorrectIndex", "revealedExplanation", "createdAt", "updatedAt"]
+    },
+    "PracticeTask": {
+      "title": "Today's Practice Card",
+      "description": "Daily classroom practice mission created by the admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "topic", "dateLabel", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "PracticeSubmission": {
+      "title": "Student Practice Submission",
+      "description": "Student screenshot (800px resized), link, and one-line explanation for a practice task.",
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorNickname": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "authorTeam": { "type": "integer" },
+        "imageDataUrl": { "type": "string", "minLength": 1, "maxLength": 900000 },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "reactionCounts": { "type": "object" },
+        "totalReactions": { "type": "integer" },
+        "rewardedReactionPoints": { "type": "integer" },
+        "teacherPick": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["taskId", "authorUid", "authorNickname", "authorTeam", "imageDataUrl", "linkUrl", "caption", "reactionCounts", "totalReactions", "rewardedReactionPoints", "teacherPick", "createdAt", "updatedAt"]
+    },
+    "PracticeReaction": {
+      "title": "Practice Emoji Reaction",
+      "description": "Single emoji reaction from a peer student (once per emoji per submission, not on own post).",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reactorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "emojiKey": { "type": "string", "enum": ["like", "learned", "awesome", "helpful", "fun"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["submissionId", "taskId", "authorUid", "reactorUid", "emojiKey", "createdAt"]
+    },
+    "BoardPost": {
+      "title": "Newsroom Board Post",
+      "description": "Notice (admin-only), Q&A question, or tagged resource link post.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["notice", "question", "resource"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "content": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "topic": { "type": "string", "maxLength": 40 },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorNickname": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "authorTeam": { "type": "integer" },
+        "isPinned": { "type": "boolean" },
+        "acceptedCommentId": { "type": "string", "maxLength": 128 },
+        "commentCount": { "type": "integer" },
+        "reportCount": { "type": "integer" },
+        "isFolded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "title", "content", "topic", "linkUrl", "authorUid", "authorNickname", "authorTeam", "isPinned", "acceptedCommentId", "commentCount", "reportCount", "isFolded", "createdAt", "updatedAt"]
+    },
+    "BoardComment": {
+      "title": "Board Comment / Answer",
+      "description": "Student or admin reply on a board post; can be accepted on Q&A posts for points.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorNickname": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "authorTeam": { "type": "integer" },
+        "isAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "content", "authorUid", "authorNickname", "authorTeam", "isAccepted", "createdAt", "updatedAt"]
+    },
+    "PostReport": {
+      "title": "Post Report",
+      "description": "Tracks unique user reports on a board post; 3 reports auto-fold the post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "reporterUid", "reason", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Public student profiles without PII."
+    },
+    "/user_private/{uid}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "PII-isolated private user emails and display names."
+    },
+    "/daily_activity/{activityId}": {
+      "schema": { "$ref": "#/entities/DailyActivity" },
+      "description": "Per-user daily attendance and reaction reward counter."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Public cumulative review quiz questions (no answers)."
+    },
+    "/quiz_answers/{quizId}": {
+      "schema": { "$ref": "#/entities/QuizAnswer" },
+      "description": "Admin-only secret quiz answers and explanations."
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Per-student quiz attempts and wrong-answer note status."
+    },
+    "/practice_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PracticeTask" },
+      "description": "Admin-created Today's Practice assignment cards."
+    },
+    "/practice_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/PracticeSubmission" },
+      "description": "Student practice screenshots, links, and captions."
+    },
+    "/practice_reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/PracticeReaction" },
+      "description": "One-per-user-per-emoji reactions on peer practice submissions."
+    },
+    "/board_posts/{postId}": {
+      "schema": { "$ref": "#/entities/BoardPost" },
+      "description": "Notice, Q&A, and resource link board posts."
+    },
+    "/board_comments/{commentId}": {
+      "schema": { "$ref": "#/entities/BoardComment" },
+      "description": "Comments and answers on board posts."
+    },
+    "/post_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/PostReport" },
+      "description": "Unique reports filed against board posts."
+    }
+  }
+}
